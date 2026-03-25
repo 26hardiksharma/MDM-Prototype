@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sisso MVP - Tiffin Delivery</title>
+  
+  <!-- React 18 -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  
+  <!-- Babel 7 -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+    :root {
+      --primary: #ff6a00;
+      --primary-hover: #e65c00;
+      --bg-gradient-start: #1c1c28;
+      --bg-gradient-end: #0b0b12;
+      --glass-bg: rgba(255, 255, 255, 0.05);
+      --glass-border: rgba(255, 255, 255, 0.1);
+      --text-primary: #ffffff;
+      --text-secondary: #a0a0b0;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, var(--bg-gradient-start), var(--bg-gradient-end));
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 1rem;
+    }
+
+    #root { width: 100%; max-width: 1300px; }
+
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    }
+
+    .app-container {
+      display: grid;
+      grid-template-columns: 400px 1fr;
+      gap: 2rem;
+      height: calc(100vh - 4rem);
+    }
+
+    .panel {
+      padding: 2.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      overflow-y: auto;
+    }
+
+    .panel::-webkit-scrollbar { width: 6px; }
+    .panel::-webkit-scrollbar-thumb { background: var(--glass-border); border-radius: 4px; }
+
+    h1 {
+      font-size: 2.5rem;
+      background: linear-gradient(90deg, #ff8a00, #e52e71);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: 0.5rem; }
+
+    label {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-secondary);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    select, input {
+      padding: 14px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--glass-border);
+      color: white;
+      font-family: inherit;
+      font-size: 1rem;
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    select:focus, input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(255, 106, 0, 0.2);
+    }
+
+    option { background: var(--bg-gradient-end); color: white; }
+
+    .order-summary {
+      background: rgba(0,0,0,0.3);
+      padding: 1.5rem;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.05);
+      margin-top: 1rem;
+    }
+
+    .order-row { display: flex; justify-content: space-between; margin-bottom: 0.75rem; color: #ccc; }
+    .total-row {
+      display: flex; justify-content: space-between; margin-top: 1rem; padding-top: 1rem;
+      border-top: 1px dashed var(--glass-border); font-weight: bold; font-size: 1.3rem; color: var(--primary);
+    }
+
+    button.btn-primary {
+      cursor: pointer;
+      font-family: inherit;
+      background: linear-gradient(90deg, #ff6a00, #ff4000);
+      color: white;
+      padding: 14px 24px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 1.1rem;
+      box-shadow: 0 4px 15px rgba(255, 106, 0, 0.3);
+      transition: all 0.3s ease;
+      border: none;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    button.btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(255, 106, 0, 0.5);
+    }
+
+    button.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    /* Map area */
+    .map-container {
+      position: relative;
+      background: linear-gradient(135deg, rgba(0,0,0,0.4), rgba(0,0,0,0.1));
+      border-radius: 24px;
+      overflow: hidden;
+      border: 1px solid var(--glass-border);
+      display: flex; justify-content: center; align-items: center;
+    }
+
+    .map {
+      width: 90%; height: 90%; position: relative;
+      background: 
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 50px 50px;
+      border-radius: 16px;
+    }
+
+    .location-dot {
+      position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column;
+      align-items: center; gap: 0.4rem; cursor: pointer; z-index: 10; transition: transform 0.2s;
+    }
+    .location-dot:hover { transform: translate(-50%, -50%) scale(1.1); }
+
+    .dot {
+      width: 24px; height: 24px; border-radius: 50%; background: white;
+      box-shadow: 0 0 10px rgba(255,255,255,0.5); display: flex; justify-content: center; align-items: center; color: white;
+    }
+
+    .dot.mess { background: #e52e71; box-shadow: 0 0 20px rgba(229, 46, 113, 0.6); }
+    .dot.hostel { background: #00bcd4; box-shadow: 0 0 20px rgba(0, 188, 212, 0.6); }
+    .location-dot.selected .dot { outline: 4px solid rgba(255,255,255,0.8); outline-offset: 4px; }
+
+    .location-label {
+      font-size: 0.8rem; background: rgba(0,0,0,0.8); padding: 4px 10px; border-radius: 6px;
+      white-space: nowrap; backdrop-filter: blur(4px); font-weight: 500; border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .delivery-agent {
+      position: absolute; width: 30px; height: 30px; background: linear-gradient(135deg, #ff6a00, #ff4000);
+      border-radius: 50%; transform: translate(-50%, -50%); box-shadow: 0 0 25px #ff6a00;
+      z-index: 20; display: flex; justify-content: center; align-items: center; color: white;
+      transition: left 0.1s linear, top 0.1s linear;
+    }
+
+    .pulsing-border { animation: pulse 1.5s infinite; }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(255, 106, 0, 0.7); }
+      70% { box-shadow: 0 0 0 20px rgba(255, 106, 0, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(255, 106, 0, 0); }
+    }
+
+    .eta-overlay {
+      position: absolute; top: 2rem; left: 50%; transform: translateX(-50%);
+      background: rgba(10, 10, 15, 0.85); padding: 1.5rem 3rem; border-radius: 16px;
+      border: 1px solid rgba(255, 106, 0, 0.5); display: flex; flex-direction: column; align-items: center;
+      z-index: 30; backdrop-filter: blur(12px); box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+    .eta-overlay h2 { font-size: 2.5rem; color: var(--primary); margin: 0.5rem 0; }
+
+    @media (max-width: 900px) {
+      .app-container { grid-template-columns: 1fr; height: auto; }
+      .map-container { height: 400px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    const MESSES = [
+      { id: 'm1', name: 'Annapurna Mess', x: 20, y: 30, price: 80, rating: 4.5 },
+      { id: 'm2', name: 'Spicy Route', x: 70, y: 15, price: 100, rating: 4.8 },
+      { id: 'm3', name: 'Healthy Tiffin', x: 40, y: 70, price: 120, rating: 4.9 },
+      { id: 'm4', name: "Mama's Kitchen", x: 80, y: 80, price: 70, rating: 4.1 },
+      { id: 'm5', name: 'Night Owl Grind', x: 10, y: 90, price: 110, rating: 4.6 }
+    ];
+
+    const HOSTELS = [
+      { id: 'h1', name: 'Sunshine PG', x: 15, y: 50 },
+      { id: 'h2', name: 'Elite Boys Hostel', x: 60, y: 40 },
+      { id: 'h3', name: 'Daisy Girls Hostel', x: 85, y: 25 },
+      { id: 'h4', name: 'Zenith Living', x: 35, y: 20 },
+      { id: 'h5', name: 'Horizon Residency', x: 55, y: 90 }
+    ];
+
+    const calculateDistance = (p1, p2) => Math.sqrt(Math.pow(p2.x - p1.x, 2) + Math.pow(p2.y - p1.y, 2));
+
+    // Inline SVG Icons instead of external script to prevent DOM collision errors
+    const IconUtensils = () => (
+      <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+    );
+    const IconHome = () => (
+      <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    );
+    const IconTruck = () => (
+      <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 18H3c-.6 0-1-.4-1-1V7c0-.6.4-1 1-1h10c.6 0 1 .4 1 1v11"/><path d="M14 9h4l4 4v4c0 .6-.4 1-1 1h-2"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>
+    );
+    const IconCheck = () => (
+      <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+    );
+
+    function App() {
+      const [selectedHostel, setSelectedHostel] = useState(HOSTELS[0].id);
+      const [selectedMess, setSelectedMess] = useState(MESSES[0].id);
+      const [mealType, setMealType] = useState('lunch');
+      const [quantity, setQuantity] = useState(1);
+      const [orderStatus, setOrderStatus] = useState('idle');
+      const [agentPos, setAgentPos] = useState({ x: 0, y: 0 });
+      const [eta, setEta] = useState(0);
+
+      const activeMess = MESSES.find(m => m.id === selectedMess);
+      const activeHostel = HOSTELS.find(h => h.id === selectedHostel);
+      const distance = activeMess && activeHostel ? calculateDistance(activeMess, activeHostel) : 0;
+      
+      const calculatedEta = Math.floor(distance * 0.4 + 10);
+      const totalAmount = activeMess ? activeMess.price * quantity : 0;
+
+      const handleSendParcel = () => {
+        setOrderStatus('tracking');
+        setAgentPos({ x: activeMess.x, y: activeMess.y });
+        setEta(calculatedEta);
+
+        const frames = 60;
+        const dx = (activeHostel.x - activeMess.x) / frames;
+        const dy = (activeHostel.y - activeMess.y) / frames;
+        let step = 0;
+
+        const interval = setInterval(() => {
+          step++;
+          setAgentPos(prev => ({ x: prev.x + dx, y: prev.y + dy }));
+          setEta(Math.max(1, Math.floor(calculatedEta - (step / frames) * calculatedEta)));
+
+          if (step >= frames) {
+            clearInterval(interval);
+            setOrderStatus('delivered');
+            setEta(0);
+            setTimeout(() => setOrderStatus('idle'), 4000);
+          }
+        }, 100); 
+      };
+
+      return (
+        <div className="app-container">
+          <div className="panel glass-panel">
+            <h1>
+              <IconUtensils /> Sisso 
+            </h1>
+            <p style={{ color: 'var(--text-secondary)' }}>MVP Web Simulator for Tiffin Delivery</p>
+            
+            <div className="form-group">
+              <label><IconHome /> My Location (Hostel/PG)</label>
+              <select value={selectedHostel} onChange={e => setSelectedHostel(e.target.value)} disabled={orderStatus === 'tracking'}>
+                {HOSTELS.map(h => <option key={h.id} value={h.id}>{h.name}</option>)}
+              </select>
+            </div>
+
+            <div className="form-group">
+              <label><IconUtensils /> Choose Mess</label>
+              <select value={selectedMess} onChange={e => setSelectedMess(e.target.value)} disabled={orderStatus === 'tracking'}>
+                {MESSES.map(m => (
+                  <option key={m.id} value={m.id}>
+                    {m.name} (₹{m.price}/meal) - {m.rating}★
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+              <div className="form-group">
+                <label>Meal Type</label>
+                <select value={mealType} onChange={e => setMealType(e.target.value)} disabled={orderStatus === 'tracking'}>
+                  <option value="breakfast">Breakfast</option>
+                  <option value="lunch">Lunch</option>
+                  <option value="dinner">Dinner</option>
+                </select>
+              </div>
+              <div className="form-group">
+                <label>Quantity</label>
+                <input type="number" min="1" max="20" value={quantity} onChange={e => setQuantity(Number(e.target.value))} disabled={orderStatus === 'tracking'} />
+              </div>
+            </div>
+
+            <div className="order-summary">
+              <div className="order-row">
+                <span>Distance</span>
+                <span>{Math.floor(distance)} km</span>
+              </div>
+              <div className="order-row">
+                <span>Estimated ETA</span>
+                <span>{calculatedEta} mins</span>
+              </div>
+              <div className="total-row">
+                <span>Total Amount</span>
+                <span>₹{totalAmount}</span>
+              </div>
+            </div>
+
+            <button className="btn-primary" onClick={handleSendParcel} disabled={orderStatus === 'tracking'}>
+              {orderStatus === 'tracking' ? (
+                <>Tracking Delivery...</>
+              ) : orderStatus === 'delivered' ? (
+                <><IconCheck /> Delivered!</>
+              ) : (
+                <><IconTruck /> Send Parcel</>
+              )}
+            </button>
+          </div>
+
+          <div className="panel glass-panel" style={{ padding: 0 }}>
+            <div className="map-container" style={{ width: '100%', height: '100%' }}>
+              
+              {orderStatus === 'tracking' && (
+                <div className="eta-overlay pulsing-border">
+                  <span style={{ fontSize: '0.9rem', letterSpacing: '2px', color: '#a0a0b0' }}>ARRIVING IN</span>
+                  <h2>{eta} <span style={{fontSize:'1rem'}}>MINS</span></h2>
+                </div>
+              )}
+
+              <div className="map">
+                {HOSTELS.map(h => (
+                  <div key={h.id} className={`location-dot ${selectedHostel === h.id ? 'selected' : ''}`} style={{ left: `${h.x}%`, top: `${h.y}%` }} onClick={() => orderStatus !== 'tracking' && setSelectedHostel(h.id)}>
+                    <div className="dot hostel"><IconHome /></div>
+                    <div className="location-label">{h.name}</div>
+                  </div>
+                ))}
+
+                {MESSES.map(m => (
+                  <div key={m.id} className={`location-dot ${selectedMess === m.id ? 'selected' : ''}`} style={{ left: `${m.x}%`, top: `${m.y}%` }} onClick={() => orderStatus !== 'tracking' && setSelectedMess(m.id)}>
+                    <div className="dot mess"><IconUtensils /></div>
+                    <div className="location-label">{m.name}</div>
+                  </div>
+                ))}
+
+                {orderStatus === 'tracking' && (
+                  <div className="delivery-agent pulsing-border" style={{ left: `${agentPos.x}%`, top: `${agentPos.y}%` }}>
+                    <IconTruck />
+                  </div>
+                )}
+                
+                {(selectedHostel && selectedMess) && (
+                  <svg style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 1 }}>
+                    <line x1={`${activeMess.x}%`} y1={`${activeMess.y}%`} x2={`${activeHostel.x}%`} y2={`${activeHostel.y}%`} stroke="rgba(255,255,255,0.15)" strokeWidth="2" strokeDasharray="5,5" />
+                  </svg>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    const domContainer = document.querySelector('#root');
+    const root = ReactDOM.createRoot(domContainer);
+    root.render(<App />);
+  </script>
+</body>
+</html>

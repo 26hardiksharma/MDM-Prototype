@@ -1,0 +1,216 @@
+.app-container {
+  display: grid;
+  grid-template-columns: 400px 1fr;
+  gap: 2rem;
+  height: calc(100vh - 4rem);
+}
+
+.panel {
+  padding: 2.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  overflow-y: auto;
+}
+
+.panel::-webkit-scrollbar { width: 6px; }
+.panel::-webkit-scrollbar-thumb { background: var(--glass-border); border-radius: 4px; }
+
+h1 {
+  font-size: 2.5rem;
+  background: linear-gradient(90deg, #ff8a00, #e52e71);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+label {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+select, input {
+  padding: 14px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--glass-border);
+  color: white;
+  font-family: inherit;
+  font-size: 1rem;
+  outline: none;
+  transition: all 0.3s ease;
+}
+
+select:focus, input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px rgba(255, 106, 0, 0.2);
+}
+
+option { background: var(--bg-gradient-end); color: white; }
+
+.order-summary {
+  background: rgba(0,0,0,0.3);
+  padding: 1.5rem;
+  border-radius: 16px;
+  border: 1px solid rgba(255,255,255,0.05);
+  margin-top: 1rem;
+}
+
+.order-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+  color: #ccc;
+}
+
+.total-row {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px dashed var(--glass-border);
+  font-weight: bold;
+  font-size: 1.3rem;
+  color: var(--primary);
+}
+
+/* Map area */
+.map-container {
+  position: relative;
+  background: linear-gradient(135deg, rgba(0,0,0,calc(0.4)), rgba(0,0,0,0.1));
+  border-radius: 24px;
+  overflow: hidden;
+  border: 1px solid var(--glass-border);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.map {
+  width: 90%;
+  height: 90%;
+  position: relative;
+  background: 
+    linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+  background-size: 50px 50px;
+  border-radius: 16px;
+}
+
+.location-dot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  cursor: pointer;
+  z-index: 10;
+  transition: transform 0.2s;
+}
+
+.location-dot:hover {
+  transform: translate(-50%, -50%) scale(1.1);
+}
+
+.dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 0 10px rgba(255,255,255,0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: white;
+}
+
+.dot.mess { background: #e52e71; box-shadow: 0 0 20px rgba(229, 46, 113, 0.6); }
+.dot.hostel { background: #00bcd4; box-shadow: 0 0 20px rgba(0, 188, 212, 0.6); }
+
+.location-dot.selected .dot {
+  outline: 4px solid rgba(255,255,255,0.8);
+  outline-offset: 4px;
+}
+
+.location-label {
+  font-size: 0.8rem;
+  background: rgba(0,0,0,0.8);
+  padding: 4px 10px;
+  border-radius: 6px;
+  white-space: nowrap;
+  backdrop-filter: blur(4px);
+  font-weight: 500;
+  border: 1px solid rgba(255,255,255,0.1);
+}
+
+.delivery-agent {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  background: linear-gradient(135deg, #ff6a00, #ff4000);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 25px #ff6a00;
+  z-index: 20;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: white;
+  transition: left 0.5s linear, top 0.5s linear;
+}
+
+.pulsing-border {
+  animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(255, 106, 0, 0.7); }
+  70% { box-shadow: 0 0 0 20px rgba(255, 106, 0, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(255, 106, 0, 0); }
+}
+
+.eta-overlay {
+  position: absolute;
+  top: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(10, 10, 15, 0.85);
+  padding: 1.5rem 3rem;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 106, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 30;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+
+.eta-overlay h2 {
+  font-size: 2.5rem;
+  color: var(--primary);
+  margin: 0.5rem 0;
+}
+
+@media (max-width: 900px) {
+  .app-container {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+  .map-container {
+    height: 400px;
+  }
+}
